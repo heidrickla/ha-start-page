@@ -200,7 +200,9 @@ def read(name: str) -> str:
 
 def test_every_file_the_page_references_exists_and_is_relative():
     refs = re.findall(r'(?:href|src)="([^"]+)"', read("index.html"))
-    assert refs and all(not r.startswith("/") and ":" not in r and ".." not in r for r in refs), refs
+    assert refs and all(not r.startswith("/") and ":" not in r and ".." not in r for r in refs), (
+        refs
+    )
     for r in refs:
         assert os.path.exists(os.path.join(WWW, r)), r
     js = read("app.js")
@@ -220,7 +222,9 @@ def test_the_page_wears_the_vendored_airgap_theme_before_its_own_styles():
     for name in ("theme.css", "theme.js"):
         assert read(f"airgap-theme/{name}").startswith("/* airgap-theme 1."), name
     # .card and .group set display; the theme's [hidden] rule must still win for the filter.
-    assert re.search(r"\[hidden\]\s*\{[^}]*display\s*:\s*none\s*!important", read("airgap-theme/theme.css"))
+    assert re.search(
+        r"\[hidden\]\s*\{[^}]*display\s*:\s*none\s*!important", read("airgap-theme/theme.css")
+    )
 
 
 def test_services_json_is_the_model(page):
@@ -357,7 +361,13 @@ def tls_kuma(tmp_path_factory):
         "-subj",
         "/CN=kuma",
     )
-    (d / "san.cnf").write_text("subjectAltName=IP:127.0.0.1\n")
+    # Python's default context verifies strictly (an authority key identifier is required), and
+    # OpenSSL 4 adds none when -extfile is given, so the extension file names both identifiers.
+    (d / "san.cnf").write_text(
+        "subjectAltName=IP:127.0.0.1\n"
+        "subjectKeyIdentifier=hash\n"
+        "authorityKeyIdentifier=keyid,issuer\n"
+    )
     ossl(
         "x509",
         "-req",
