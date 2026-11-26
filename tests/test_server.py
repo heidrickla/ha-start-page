@@ -185,6 +185,8 @@ def test_index_and_static_files_are_served(page):
     for path, ctype in (
         ("/styles.css", "text/css"),
         ("/app.js", "text/javascript"),
+        ("/airgap-theme/theme.css", "text/css"),
+        ("/airgap-theme/theme.js", "text/javascript"),
         ("/glyph.png", "image/png"),
     ):
         status, headers, body = get(base + path)
@@ -198,7 +200,7 @@ def read(name: str) -> str:
 
 def test_every_file_the_page_references_exists_and_is_relative():
     refs = re.findall(r'(?:href|src)="([^"]+)"', read("index.html"))
-    assert refs and all("/" not in r for r in refs), refs
+    assert refs and all(not r.startswith("/") and ":" not in r and ".." not in r for r in refs), refs
     for r in refs:
         assert os.path.exists(os.path.join(WWW, r)), r
     js = read("app.js")
@@ -207,7 +209,18 @@ def test_every_file_the_page_references_exists_and_is_relative():
     # the targets refuse to be framed. Framed cards must open a new tab.
     assert "window.self !== window.top" in js
     assert "a.target = '_blank'; a.rel = 'noopener'" in js
-    assert re.search(r"\[hidden\]\s*\{[^}]*display\s*:\s*none\s*!important", read("styles.css"))
+
+
+def test_the_page_wears_the_vendored_airgap_theme_before_its_own_styles():
+    # `theme-sync check start_page/www/airgap-theme` proves the copy is byte-identical to the pinned
+    # theme; this proves the page links it, ahead of styles.css so the page's rules can place it.
+    html = read("index.html")
+    assert html.index('href="airgap-theme/theme.css"') < html.index('href="styles.css"')
+    assert 'src="airgap-theme/theme.js"' in html and "data-theme-toggle" in html
+    for name in ("theme.css", "theme.js"):
+        assert read(f"airgap-theme/{name}").startswith("/* airgap-theme 1."), name
+    # .card and .group set display; the theme's [hidden] rule must still win for the filter.
+    assert re.search(r"\[hidden\]\s*\{[^}]*display\s*:\s*none\s*!important", read("airgap-theme/theme.css"))
 
 
 def test_services_json_is_the_model(page):

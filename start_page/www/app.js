@@ -2,18 +2,6 @@
    No build step, no dependencies, every request relative so ingress and the host port both work. */
 'use strict';
 
-const THEME_KEY = 'start-page.theme';
-function applyTheme(t) {
-  document.documentElement.setAttribute('data-theme', t);
-  document.getElementById('themetoggle').textContent = t === 'dark' ? 'Light' : 'Dark';
-}
-try { applyTheme(localStorage.getItem(THEME_KEY) || 'dark'); } catch { applyTheme('dark'); }
-document.getElementById('themetoggle').addEventListener('click', () => {
-  const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-  try { localStorage.setItem(THEME_KEY, next); } catch { /* private window */ }
-  applyTheme(next);
-});
-
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -52,7 +40,7 @@ function render(model) {
     const sec = el('section', 'group');
     sec.dataset.group = g.name;
     const heading = el('h2', null, g.name);
-    heading.append(el('span', 'group-count', String(g.cards.length)));
+    heading.append(el('span', 'badge group-count', String(g.cards.length)));
     sec.append(heading);
     const cards = el('div', 'cards');
     for (const c of g.cards) {
@@ -67,7 +55,7 @@ function render(model) {
       }
       a.append(el('span', 'cname', c.name));
       if (c.monitor) a.append(el('span', 'status-word', 'Checking'));
-      a.append(el('span', 'cdesc mute', c.description || ''));
+      a.append(el('span', 'cdesc dim', c.description || ''));
       cards.append(a);
     }
     sec.append(cards);
@@ -141,7 +129,7 @@ function applyStatus(s) {
     dot.title = `${m.status}${ms} · checked ${clock(s.checked_at)}`;
   }
   const line = $('#status');
-  line.className = stale ? 'status-line bad' : 'status-line';
+  line.className = stale ? 'status-line banner stale' : 'status-line banner';
   if (s.setup) line.textContent = `Status: ${s.setup}`;
   else if (stale) line.textContent = `Status: Uptime Kuma unreachable since ${clock(s.error_since)} (${s.error}); dots are the last verdict.`;
   else line.textContent = `Status from Uptime Kuma, checked ${clock(s.checked_at)}.`;
@@ -152,7 +140,7 @@ async function pollStatus(interval) {
     applyStatus(await r.json());
   } catch (e) {
     $('#status').textContent = `Status: the page server did not answer (${e.message}).`;
-    $('#status').className = 'status-line bad';
+    $('#status').className = 'status-line banner error';
     for (const card of document.querySelectorAll('.card[data-monitor]')) {
       card.querySelector('.dot').classList.add('stale');
       const word = card.querySelector('.status-word');

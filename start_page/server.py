@@ -50,6 +50,8 @@ STATIC = {
     "/index.html": ("index.html", "text/html; charset=utf-8"),
     "/styles.css": ("styles.css", "text/css; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
+    "/airgap-theme/theme.css": ("airgap-theme/theme.css", "text/css; charset=utf-8"),
+    "/airgap-theme/theme.js": ("airgap-theme/theme.js", "text/javascript; charset=utf-8"),
     "/glyph.png": ("glyph.png", "image/png"),
     "/favicon.ico": ("glyph.png", "image/png"),
 }

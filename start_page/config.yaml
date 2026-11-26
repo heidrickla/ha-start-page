@@ -1,5 +1,5 @@
 name: Start Page
-version: "0.3.0"
+version: "0.3.1"
 slug: start_page
 description: Every home service on one page, with live status from Uptime Kuma
 url: https://github.com/heidrickla/ha-start-page

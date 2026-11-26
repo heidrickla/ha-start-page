@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Start</title>
 <link rel="icon" href="glyph.png">
+<link rel="stylesheet" href="airgap-theme/theme.css">
 <link rel="stylesheet" href="styles.css">
+<script src="airgap-theme/theme.js"></script>
 </head>
 <body>
 <header class="topbar">
@@ -15,12 +17,12 @@
   </div>
   <div class="tools">
     <input id="filter" type="search" placeholder="Filter links…" aria-label="Filter links" autocomplete="off">
-    <button id="themetoggle" class="ghost" type="button" aria-label="Toggle colour theme">Light</button>
+    <button id="themetoggle" class="ghost" type="button" aria-label="Toggle colour theme" data-theme-toggle>Light / dark</button>
   </div>
 </header>
 
 <main id="main">
-  <section class="hero" aria-label="Service overview">
+  <section class="hero card" aria-label="Service overview">
     <div class="hero-main">
       <p id="tagline" class="eyebrow">start here</p>
       <h1 id="title">Home</h1>
@@ -30,15 +32,15 @@
       <div><strong id="service-count">—</strong><span>services</span></div>
       <div><strong id="group-count">—</strong><span>groups</span></div>
     </div>
-    <p id="status" class="status-line" role="status">Status: waiting for the first check.</p>
+    <p id="status" class="status-line banner" role="status">Status: waiting for the first check.</p>
   </section>
   <div id="groups"></div>
-  <p id="empty" class="mute empty" hidden>Nothing matches that filter.</p>
-  <p id="nocards" class="mute empty" hidden></p>
+  <p id="empty" class="empty" hidden>Nothing matches that filter.</p>
+  <p id="nocards" class="empty" hidden></p>
   <p id="problems" class="problems mono" hidden></p>
 </main>
 
-<footer class="foot mute mono">
+<footer class="foot faint mono">
   Edit the cards under Settings, Apps, Start Page, Configuration.
 </footer>
 

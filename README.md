@@ -47,8 +47,11 @@ The Documentation tab of the app has the details: [start_page/DOCS.md](start_pag
 ```bash
 python -m pip install ruff pytest yamllint shellcheck-py
 ruff check . && ruff format --check . && python -m pytest
+theme-sync check start_page/www/airgap-theme
 python start_page/server.py --options options.json --www start_page/www --port 8090
 ```
+
+The page's look is airgap-theme, vendored byte for byte in `start_page/www/airgap-theme`; `theme-sync` (built in the airgap-theme repository) copies a new version in with `theme-sync copy start_page/www/airgap-theme` and `check` fails when the copy differs. `styles.css` holds only this page's layout.
 
 `options.json` is the same shape the Supervisor writes to `/data/options.json`. Outside the Supervisor there is no `SUPERVISOR_TOKEN`, so only the cards under `services` show.
 

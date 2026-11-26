@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- The page wears the shared airgap theme (airgap-theme 1.0.0, vendored in `www/airgap-theme`): the animated background, its cards, buttons, badges and banners; dark by default, with the light toggle remembered per browser. Layout and behavior are unchanged.
+
 ## 0.3.0
 
 - Discovered cards: Home Assistant and each running app with a web interface get a card without typing, kept up to date every five minutes. `discover_cards` turns them off; a card under `services` with the same name replaces a discovered one. The app reads the Supervisor with the default role (`hassio_api`).
