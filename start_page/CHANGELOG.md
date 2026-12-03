@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The vendored airgap-theme is 1.2.1.
+
 ## 0.3.1
 
 - The page wears the shared airgap theme (airgap-theme 1.0.0, vendored in `www/airgap-theme`): the animated background, its cards, buttons, badges and banners; dark by default, with the light toggle remembered per browser. Layout and behavior are unchanged.
