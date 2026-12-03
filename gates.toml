@@ -1,0 +1,12 @@
+# The gates a change to ha-start-page lands under: the CI's own commands, run in $HOME/venvs/ha-start-page
+# (Python 3.14, the pins of .github/workflows/ci.yaml). `ship land` runs each gate whose paths match.
+
+[[gate]]
+name = "lint"
+command = ["bash", "-c", "export PATH=$HOME/venvs/ha-start-page/bin:$PATH && ruff check . && ruff format --check . && yamllint -d '{extends: relaxed, rules: {line-length: {max: 200}, comments: {min-spaces-from-content: 1}}}' repository.yaml start_page/config.yaml start_page/translations/en.yaml .gitea/workflows/ .github/workflows/ && shellcheck start_page/run.sh"]
+paths = ["**/*.py", "**/*.yaml", "**/*.yml", "**/*.sh", "pyproject.toml", "gates.toml"]
+
+[[gate]]
+name = "test"
+command = ["bash", "-c", "export PATH=$HOME/venvs/ha-start-page/bin:$PATH && python -m pytest -p no:cacheprovider"]
+paths = ["start_page/**", "tests/**", "pyproject.toml"]
