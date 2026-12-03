@@ -1,6 +1,6 @@
 [project]
 name = "ha-start-page"
-version = "0.4.0"
+version = "0.4.1"
 description = "Home Assistant add-on: every home service on one page, status from Uptime Kuma"
 requires-python = ">=3.14"
 license = "MIT"

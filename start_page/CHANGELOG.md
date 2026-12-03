@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1
+
+- Vendor airgap-theme 1.3.1: light-mode cyan reaches 4.5:1 contrast, so cyan text and the primary button read on every light surface; in Home Assistant default mode, card-heading asides lose their letter-spacing and tiles their tinted gradient.
+- The phone screenshot is retaken with the current theme toggle.
+
 ## 0.4.0
 
 - The theme toggle cycles dark, light and Home Assistant default (airgap-theme 1.3.0). Default mode shows the page in Home Assistant's colors and body font, read from the frontend around the ingress page, with the page's own labels, counts and status words in that font too. The toggle names the next mode; dark stays the first-visit mode, and the choice is kept in the browser.
