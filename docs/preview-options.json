@@ -1,0 +1,16 @@
+{
+  "title": "Home",
+  "tagline": "start here",
+  "lede": "Everything in the house, and the outside links that support it. A dot is Uptime Kuma's verdict on the service behind the card.",
+  "discover_cards": false,
+  "uptime_kuma_url": "",
+  "uptime_kuma_api_key": "",
+  "services": [
+    {"group": "Home", "name": "Home Assistant", "url": "https://homeassistant.example/", "description": "Automations and devices"},
+    {"group": "Home", "name": "Media", "url": "https://media.example/", "description": "Movies and music"},
+    {"group": "Home", "name": "Photos", "url": "https://photos.example/", "description": "The family library"},
+    {"group": "Network", "name": "Router", "url": "https://router.example/", "description": "The gateway"},
+    {"group": "Network", "name": "DNS", "url": "https://dns.example/", "description": "Name filtering"},
+    {"group": "Network", "name": "Uptime Kuma", "url": "https://kuma.example/", "description": "Status of everything"}
+  ]
+}

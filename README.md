@@ -6,7 +6,7 @@ A Home Assistant app that puts every home service on one page: grouped link card
 
 ![Start Page dashboard in the dark theme with six example service cards in two groups](docs/images/start-page.png)
 
-The screenshot uses example services from the documented local preview command, with no Uptime Kuma configured. [See the phone layout](docs/images/start-page-mobile.png). In Home Assistant, discovered app cards appear automatically; monitored cards show both a status dot and a written verdict.
+The screenshot uses the example services in `docs/preview-options.json`, with no Uptime Kuma configured. [See the phone layout](docs/images/start-page-mobile.png). In Home Assistant, discovered app cards appear automatically; monitored cards show both a status dot and a written verdict.
 
 ## Install
 
@@ -14,7 +14,7 @@ The screenshot uses example services from the documented local preview command, 
 
 [![Open your Home Assistant instance and show the Start Page app.](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=8e10ddb7_start_page&repository_url=https%3A%2F%2Fgithub.com%2Fheidrickla%2Fha-start-page)
 
-The app runs on amd64 and aarch64.
+Requires Home Assistant with apps (Home Assistant OS or Supervised) on amd64 or aarch64. Uptime Kuma is optional.
 
 1. Select the first button to add this repository, then the second to open Start Page.
 2. Select Install, then Start.
@@ -44,17 +44,8 @@ The Documentation tab of the app has the details: [start_page/DOCS.md](start_pag
 
 ## Developing
 
-```bash
-python -m pip install ruff pytest yamllint shellcheck-py
-ruff check . && ruff format --check . && python -m pytest
-theme-sync check start_page/www/airgap-theme
-python start_page/server.py --options options.json --www start_page/www --port 8090
-```
+Setup, the local preview command and the checks are in [docs/development.md](docs/development.md), which also holds the contribution guide.
 
-The page's look is airgap-theme, vendored byte for byte in `start_page/www/airgap-theme`; `theme-sync` (built in the airgap-theme repository) copies a new version in with `theme-sync copy start_page/www/airgap-theme` and `check` fails when the copy differs. `styles.css` holds only this page's layout.
+## Licence and help
 
-`options.json` is the same shape the Supervisor writes to `/data/options.json`. Outside the Supervisor there is no `SUPERVISOR_TOKEN`, so only the cards under `services` show.
-
-## Licence
-
-MIT. See `LICENSE`.
+MIT. See `LICENSE`. Report problems and ask questions in the [issue tracker](https://github.com/heidrickla/ha-start-page/issues).
