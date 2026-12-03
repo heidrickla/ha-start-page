@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.3.2
 
-- The vendored airgap-theme is 1.2.1.
+- The vendored airgap-theme is 1.2.1 (tracked by `theme-sync check`). The README gains requirements and a development guide.
 
 ## 0.3.1
 
