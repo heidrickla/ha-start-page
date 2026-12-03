@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0
+
+- The theme toggle cycles dark, light and Home Assistant default (airgap-theme 1.3.0). Default mode shows the page in Home Assistant's colors and body font, read from the frontend around the ingress page, with the page's own labels, counts and status words in that font too. The toggle names the next mode; dark stays the first-visit mode, and the choice is kept in the browser.
+
 ## 0.3.2
 
 - The vendored airgap-theme is 1.2.1 (tracked by `theme-sync check`). The README gains requirements and a development guide.

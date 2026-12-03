@@ -1,6 +1,6 @@
 # Start Page for Home Assistant
 
-A Home Assistant app that puts every home service on one page: grouped link cards with a filter and a dark or light theme, in the Home Assistant sidebar and on a port of its own. Home Assistant and each running app with a web interface get a card without typing; Uptime Kuma, when installed, colours each card's status dot.
+A Home Assistant app that puts every home service on one page: grouped link cards with a filter and a dark, light or Home Assistant default theme, in the Home Assistant sidebar and on a port of its own. Home Assistant and each running app with a web interface get a card without typing; Uptime Kuma, when installed, colours each card's status dot.
 
 ## Screenshots
 

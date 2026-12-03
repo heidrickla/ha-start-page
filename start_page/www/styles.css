@@ -1,7 +1,7 @@
 /* Start Page layout on airgap-theme (airgap-theme/theme.css): tokens, buttons, inputs, cards,
    badges, banners and the background come from the theme; this file places them. */
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-4);
-  padding:var(--sp-3) var(--gutter);border-bottom:1px solid var(--line);background:var(--backdrop);
+  padding:var(--sp-3) var(--gutter);border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 70%,transparent);
   -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);position:sticky;top:0;z-index:5}
 .brand{display:flex;align-items:center;gap:var(--sp-3);min-width:0}
 .glyph{width:32px;height:32px;border-radius:var(--r-sm);filter:drop-shadow(0 0 8px rgba(var(--cyan-rgb),calc(.6*var(--glow))))}
@@ -41,6 +41,8 @@ main{padding:var(--sp-6) var(--gutter);max-width:1240px;margin:0 auto}
 .status-word.down{color:var(--bad)}
 .status-word.pending,.status-word.maintenance{color:var(--warn)}
 .status-word.stale{color:var(--faint)}
+/* Home Assistant default mode sets this page's own labels and figures in its body font, as the theme does its own. */
+[data-theme="default"] :is(.brandname,.eyebrow,.hero-metrics strong,.hero-metrics span,.status-word){font-family:var(--sans);letter-spacing:normal;text-transform:none}
 /* The description spans both columns unless a dot is present, so names line up either way. */
 .cdesc{grid-column:1 / -1;font-size:var(--fs-md)}
 .card[data-monitor] .cdesc{grid-column:2 / -1}

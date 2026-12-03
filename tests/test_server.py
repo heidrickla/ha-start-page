@@ -218,9 +218,12 @@ def test_the_page_wears_the_vendored_airgap_theme_before_its_own_styles():
     # theme; this proves the page links it, ahead of styles.css so the page's rules can place it.
     html = read("index.html")
     assert html.index('href="airgap-theme/theme.css"') < html.index('href="styles.css"')
-    assert 'src="airgap-theme/theme.js"' in html and "data-theme-toggle" in html
+    assert 'src="airgap-theme/theme.js"' in html
+    # a text-only toggle: theme.js names the next of dark, light and Home Assistant default in it
+    assert "data-theme-toggle>Light theme</button>" in html
     for name in ("theme.css", "theme.js"):
         assert read(f"airgap-theme/{name}").startswith("/* airgap-theme 1."), name
+    assert '[data-theme="default"]' in read("airgap-theme/theme.css")
     # .card and .group set display; the theme's [hidden] rule must still win for the filter.
     assert re.search(
         r"\[hidden\]\s*\{[^}]*display\s*:\s*none\s*!important", read("airgap-theme/theme.css")

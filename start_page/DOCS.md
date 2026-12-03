@@ -14,7 +14,7 @@ Home Assistant and each running app with a web interface get a card on their own
 
 | Path | Content |
 |---|---|
-| `/` | The page: grouped link cards, a filter box, a theme toggle (dark by default, the choice kept in the browser). |
+| `/` | The page: grouped link cards, a filter box, a theme toggle that cycles dark (the first-visit mode), light and Home Assistant default (the colors and font of the Home Assistant frontend around it), the choice kept in the browser. |
 | `/services.json` | The cards: those under Services, then the discovered ones. |
 | `/status.json` | Uptime Kuma's verdict for each monitor a card names, refreshed every `status_interval` seconds. |
 | `/healthz` | `ok`, for the container health check the Supervisor's watchdog follows. |
