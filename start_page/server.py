@@ -28,10 +28,12 @@ from __future__ import annotations
 import argparse
 import base64
 import contextlib
+import http.client
 import json
 import logging
 import os
 import re
+import socket
 import ssl
 import sys
 import threading
@@ -159,19 +161,50 @@ class SupervisorError(Exception):
     """The Supervisor could not be read, in words for the log and the page."""
 
 
-class Supervisor:
-    """The Supervisor API, read with the add-on's own token."""
+class _UnixConnection(http.client.HTTPConnection):
+    """HTTP over the Supervisor's Unix socket, which names the caller, so no token is sent."""
 
-    def __init__(self, token: str, base: str = SUPERVISOR_URL):
+    def __init__(self, path: str, timeout: float):
+        super().__init__("supervisor", timeout=timeout)
+        self.socket_path = path
+
+    def connect(self) -> None:
+        self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.sock.settimeout(self.timeout)
+        self.sock.connect(self.socket_path)
+
+
+class Supervisor:
+    """The Supervisor API: over the add-on's Unix socket (`SUPERVISOR_SOCKET`) when `socket_path` is
+    given, else over HTTP with the add-on's own token."""
+
+    def __init__(self, token: str, base: str = SUPERVISOR_URL, socket_path: str = ""):
         self.token = token
         self.base = base.rstrip("/")
+        self.socket_path = socket_path
 
-    def get(self, path: str) -> dict:
+    def _fetch(self, path: str) -> object:
+        if self.socket_path:
+            conn = _UnixConnection(self.socket_path, 10)
+            try:
+                conn.request("GET", path)
+                resp = conn.getresponse()
+                body = resp.read()
+                if resp.status >= 400:
+                    raise SupervisorError(f"the Supervisor answered HTTP {resp.status} for {path}")
+            finally:
+                conn.close()
+            return json.loads(body)
         req = urllib.request.Request(self.base + path)
         req.add_header("Authorization", f"Bearer {self.token}")
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            return json.load(resp)
+
+    def get(self, path: str) -> dict:
         try:
-            with urllib.request.urlopen(req, timeout=10) as resp:
-                doc = json.load(resp)
+            doc = self._fetch(path)
+        except SupervisorError:
+            raise
         except urllib.error.HTTPError as err:
             raise SupervisorError(f"the Supervisor answered HTTP {err.code} for {path}") from err
         except (urllib.error.URLError, OSError, ValueError) as err:
@@ -557,18 +590,21 @@ def main(argv: list[str] | None = None) -> int:
     )
     want_cards = options.get("discover_cards", True) is not False
     token = os.environ.get("SUPERVISOR_TOKEN", "")
+    sock = os.environ.get("SUPERVISOR_SOCKET", "")
     discovery = None
-    if token and (want_cards or not typed_kuma):
+    if (token or sock) and (want_cards or not typed_kuma):
 
         def follow_kuma(found: dict) -> None:
             if not typed_kuma:
                 poller.set_url(found["uptime_kuma_url"])
 
-        discovery = Discovery(Supervisor(token), cards=want_cards, on_refresh=follow_kuma)
+        discovery = Discovery(
+            Supervisor(token, socket_path=sock), cards=want_cards, on_refresh=follow_kuma
+        )
         discovery.refresh()
         discovery.start()
-    elif not token:
-        LOG.info("no Supervisor token: no discovered cards, no Uptime Kuma app found")
+    elif not (token or sock):
+        LOG.info("no Supervisor socket or token: no discovered cards, no Uptime Kuma app found")
     poller.start()
     app = App(args.www, services, poller, discovery)
     server = serve(app, args.port)
