@@ -11,7 +11,7 @@ The tests need Python 3.14, the version of the app image.
 
 The page's look is airgap-theme, vendored byte for byte in `start_page/www/airgap-theme`; `theme-sync` (built in the airgap-theme repository) copies a new version in with `theme-sync copy start_page/www/airgap-theme` and `check` fails when the copy differs. `styles.css` holds only this page's layout.
 
-`docs/preview-options.json` is the same shape the Supervisor writes to `/data/options.json`. Outside the Supervisor there is no `SUPERVISOR_TOKEN`, so only the cards under `services` show.
+`docs/preview-options.json` is the same shape the Supervisor writes to `/data/options.json`. The local preview opens without a Supervisor socket or token, so it shows only the cards under `services`.
 
 ## Contributing
 

@@ -14,7 +14,7 @@ The screenshot uses the example services in `docs/preview-options.json`, with no
 
 [![Open your Home Assistant instance and show the Start Page app.](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=8e10ddb7_start_page&repository_url=https%3A%2F%2Fgithub.com%2Fheidrickla%2Fha-start-page)
 
-Requires Home Assistant with apps (Home Assistant OS or Supervised) on amd64 or aarch64. Uptime Kuma is optional.
+Requires Home Assistant with apps on amd64 or aarch64. Automatic app and Uptime Kuma discovery uses the Supervisor's add-on Unix socket. Uptime Kuma is optional.
 
 1. Select the first button to add this repository, then the second to open Start Page.
 2. Select Install, then Start.

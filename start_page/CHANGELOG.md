@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0
+
+- Use the Supervisor Unix socket to discover apps and Uptime Kuma, with TCP access disabled in the add-on manifest.
+- Refresh the desktop and mobile screenshots.
+
 ## 0.4.1
 
 - Vendor airgap-theme 1.3.1: light-mode cyan reaches 4.5:1 contrast, so cyan text and the primary button read on every light surface; in Home Assistant default mode, card-heading asides lose their letter-spacing and tiles their tinted gradient.
