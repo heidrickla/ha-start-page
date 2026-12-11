@@ -4,9 +4,9 @@ A Home Assistant app that puts every home service on one page: grouped link card
 
 ## Screenshots
 
-![Start Page dashboard in the dark theme with six example service cards in two groups](docs/images/start-page.png)
+![Start Page dashboard with six example services in two groups, showing up and down statuses](docs/images/start-page.png)
 
-The screenshot uses the example services in `docs/preview-options.json`, with no Uptime Kuma configured. [See the phone layout](docs/images/start-page-mobile.png). In Home Assistant, discovered app cards appear automatically; monitored cards show both a status dot and a written verdict.
+The preview uses six example services and simulated Uptime Kuma responses. Five services are up and Media is down. [See the phone layout](docs/images/start-page-mobile.png). In Home Assistant, discovered app cards appear automatically; monitored cards show both a status dot and a written verdict.
 
 ## Install
 
