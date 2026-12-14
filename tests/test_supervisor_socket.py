@@ -48,14 +48,23 @@ class UnixServer(socketserver.ThreadingUnixStreamServer):
 
 
 @pytest.fixture
-def sock(tmp_path):
+def socket_path(tmp_path, monkeypatch):
+    # Unix sockets have a short address limit even when the test directory is deep.
+    monkeypatch.chdir(tmp_path)
+    return "supervisor.sock"
+
+
+@pytest.fixture
+def sock(socket_path):
     Handler.seen.clear()
-    path = str(tmp_path / "supervisor.sock")
-    srv = UnixServer(path, Handler)
-    threading.Thread(target=srv.serve_forever, daemon=True).start()
-    yield path
-    srv.shutdown()
-    srv.server_close()
+    with UnixServer(socket_path, Handler) as srv:
+        thread = threading.Thread(target=srv.serve_forever, daemon=True)
+        thread.start()
+        try:
+            yield socket_path
+        finally:
+            srv.shutdown()
+            thread.join()
 
 
 def test_a_read_over_the_socket_returns_data_and_sends_no_token(sock):
@@ -69,6 +78,7 @@ def test_an_error_status_over_the_socket_is_a_supervisor_error(sock):
         server.Supervisor("", socket_path=sock).get("/missing")
 
 
-def test_a_missing_socket_is_a_supervisor_error_not_a_crash(tmp_path):
-    with pytest.raises(server.SupervisorError, match="could not be read"):
-        server.Supervisor("", socket_path=str(tmp_path / "none.sock")).get("/supervisor/info")
+def test_a_missing_socket_is_a_supervisor_error_not_a_crash(socket_path):
+    with pytest.raises(server.SupervisorError, match="could not be read") as exc:
+        server.Supervisor("", socket_path=socket_path).get("/supervisor/info")
+    assert isinstance(exc.value.__cause__, FileNotFoundError)
