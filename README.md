@@ -1,12 +1,14 @@
 # Start Page for Home Assistant
 
-A Home Assistant app that puts every home service on one page: grouped link cards with a filter and a dark, light or Home Assistant default theme, in the Home Assistant sidebar and on a port of its own. Home Assistant and each running app with a web interface get a card without typing; Uptime Kuma, when installed, colours each card's status dot.
+Start Page puts your Home Assistant apps and other services in a searchable directory with favorites, group shortcuts and optional Uptime Kuma status.
 
 ## Screenshots
 
-![Start Page dashboard with six example services in two groups, showing up and down statuses](docs/images/start-page.png)
+![Start Page with three favorites, five service groups and Uptime Kuma status](docs/images/start-page.png)
 
-The preview uses six example services and simulated Uptime Kuma responses. Five services are up and Media is down. [See the phone layout](docs/images/start-page-mobile.png). In Home Assistant, discovered app cards appear automatically; monitored cards show both a status dot and a written verdict.
+[Phone layout](docs/images/start-page-mobile.png) with the same [example services](docs/preview-options.json) and simulated monitor readings.
+
+Star a link to keep it at the top. Choose a group on the left or open Groups on a phone. Details shows descriptions. Press `/` to search, `Enter` to open a single match or `Esc` to clear the search.
 
 ## Install
 
@@ -19,24 +21,24 @@ Requires Home Assistant with apps on amd64 or aarch64. Automatic app and Uptime 
 1. Select the first button to add this repository, then the second to open Start Page.
 2. Select Install, then Start.
 3. Turn on Show in sidebar, then open Start.
-4. For monitored status, make an API key in Uptime Kuma (Settings, API Keys) and paste it into Uptime Kuma API key on the Configuration tab, then restart. Until then the overview status line and the app's log say what is missing: no Uptime Kuma, or no API key.
+4. For monitored status, make an API key in Uptime Kuma (Settings, API Keys) and paste it into Uptime Kuma API key on the Configuration tab, then restart. The group list shows setup instructions or the last check time.
 
-Cards for Home Assistant and its apps appear on their own, and an app started later gets its card within five minutes. Cards of your own go under Services on the Configuration tab. A page with no cards says how to add them.
+Open Start from the sidebar or use `http://<home assistant>:8090/` on your network. Start Page discovers running apps every five minutes. Reload to see changes. Add personal links under Services in Configuration. Favorites and Details are saved separately for each browser and site address.
 
 ## Options
 
 | Option | Default | Effect |
 |---|---|---|
-| Title | Home | Main page heading and browser title. |
-| Tagline | start here | The small line under the title. |
-| Introduction | a short paragraph | The paragraph above the cards. Empty hides it. |
-| Discover cards | on | A card for Home Assistant and one for each running app with a web interface, refreshed every five minutes. A card under Services with the same name replaces the discovered one. |
+| Title | Home | Toolbar and browser title. |
+| Tagline | start here | Short line in the footer. |
+| Introduction | a short paragraph | Optional paragraph in the footer. Empty hides it. |
+| Discover cards | on | List Home Assistant and each running app with a web interface. A link under Services with the same name takes precedence. |
 | Uptime Kuma URL | empty | Empty finds the Uptime Kuma app on this Home Assistant. Set it for an Uptime Kuma elsewhere. |
 | Uptime Kuma API key | empty | Needed for status dots. |
 | Verify Uptime Kuma's certificate | on | On an `https` URL the key is sent only to a certificate that verifies. |
 | Uptime Kuma CA file | empty | A CA certificate under `/ssl` that signed Uptime Kuma's certificate. |
 | Status interval | 30 | Seconds between status reads, 10 to 600. |
-| Services | none | Cards of your own: group, name, URL, and optionally a description and the Uptime Kuma monitor name. |
+| Services | none | Your links with a group, name and URL. Description and Uptime Kuma monitor name are optional. |
 
 The image has a Docker health check on `/healthz`, which the Supervisor's watchdog follows.
 

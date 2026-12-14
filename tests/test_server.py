@@ -128,6 +128,19 @@ def test_build_services_keeps_group_order_and_drops_liars():
     assert any("not a mapping" in p for p in model["problems"])
 
 
+def test_favorites_identify_the_destination_across_reordering_and_renames():
+    first = {"name": "Reader", "url": "https://one.example/"}
+    second = {"name": "Reader", "url": "https://two.example/"}
+
+    def ids(*links):
+        model = server.build_services({"services": links})
+        return [c["id"] for g in model["groups"] for c in g["cards"]]
+
+    a, b = ids(first, second)
+    assert a != b and re.fullmatch("[0-9a-f]{64}", a)
+    assert ids(second, {**first, "name": "Books", "group": "Media"}) == [b, a]
+
+
 def test_build_services_defaults():
     model = server.build_services({})
     assert model["title"] == "Home"
@@ -224,7 +237,7 @@ def test_the_page_wears_the_vendored_airgap_theme_before_its_own_styles():
     for name in ("theme.css", "theme.js"):
         assert read(f"airgap-theme/{name}").startswith("/* airgap-theme 1."), name
     assert '[data-theme="default"]' in read("airgap-theme/theme.css")
-    # .card and .group set display; the theme's [hidden] rule must still win for the filter.
+    # Link rows set display; the theme's [hidden] rule must still win for the filter.
     assert re.search(
         r"\[hidden\]\s*\{[^}]*display\s*:\s*none\s*!important", read("airgap-theme/theme.css")
     )
@@ -541,6 +554,20 @@ def test_discovery_cards_are_home_assistant_and_each_running_app_with_a_web_inte
     assert found["cards"][0]["name"] == "Home Assistant"
     assert {c["group"] for c in found["cards"]} == {"Home Assistant"}
     assert found["home_assistant"] == {"ssl": True, "port": 8123}
+
+
+def test_discovered_favorite_follows_app_across_panel_and_name_changes(supervisor):
+    def app_ids():
+        discovery = server.Discovery(supervisor, cards=True)
+        discovery.refresh()
+        merged = server.with_discovered(server.build_services({}), discovery.snapshot())
+        return {c["name"]: c["id"] for g in merged["groups"] for c in g["cards"]}
+
+    before = app_ids()
+    assert len(set(before.values())) == len(before)
+    FakeSupervisor.routes["/core/info"]["version"] = "2025.12.0"
+    FakeSupervisor.routes["/addons/a0d7b954_vscode/info"]["name"] = "Editor"
+    assert app_ids()["Editor"] == before["Studio Code Server"]
 
 
 def test_discovery_reads_each_app_once_per_version(supervisor):

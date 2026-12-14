@@ -1,7 +1,7 @@
 # Start Page
 
-Every home service on one page, with live status from Uptime Kuma.
+Search home services, jump to a group or star a link to keep it at the top. Open Details for descriptions. Start Page remembers your favorites, view and theme in this browser.
 
-Grouped link cards with a filter and a dark, light or Home Assistant default theme, served in the Home Assistant sidebar and on a host port for the LAN or a tunnel. Home Assistant and each running app with a web interface get a card without typing; cards of your own are app options. Each card can name an Uptime Kuma monitor and shows its verdict as a dot; the Uptime Kuma app is found on its own.
+The app automatically lists Home Assistant and running apps with a web interface. Add your own links in Configuration. For live status, assign a monitor from Uptime Kuma to each link you want to track.
 
-See the Documentation tab for the options and the dots.
+Open Start in the Home Assistant sidebar or use port 8090 on the LAN. See Documentation for setup and keyboard shortcuts.

@@ -10,40 +10,67 @@
 <script src="airgap-theme/theme.js"></script>
 </head>
 <body>
-<header class="topbar">
-  <div class="brand">
-    <img src="glyph.png" alt="" class="glyph">
-    <span class="brandname">Start Page</span>
-  </div>
-  <div class="tools">
-    <input id="filter" type="search" placeholder="Filter links…" aria-label="Filter links" autocomplete="off">
-    <button id="themetoggle" class="ghost" type="button" data-theme-toggle>Light theme</button>
+<header>
+  <div class="toolbar">
+    <h1><img src="glyph.png" alt="" width="30" height="30"><span id="title">Start Page</span></h1>
+    <search>
+      <button id="jump" type="button" aria-controls="navigation" aria-expanded="false">
+        Groups
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <label class="find">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input id="filter" type="search" placeholder="Search services" aria-label="Search services"
+          aria-keyshortcuts="/" autocomplete="off" spellcheck="false" enterkeyhint="search">
+        <kbd aria-hidden="true">/</kbd>
+      </label>
+    </search>
+    <div class="tools">
+      <button id="details" type="button" aria-pressed="false" title="Show service descriptions">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 10h12M3 15h18M3 20h12"/></svg>
+        Details
+      </button>
+      <button id="themetoggle" type="button" data-theme-toggle>Light theme</button>
+    </div>
   </div>
 </header>
 
-<main id="main">
-  <section class="hero card" aria-label="Service overview">
-    <div class="hero-main">
-      <p id="tagline" class="eyebrow">start here</p>
-      <h1 id="title">Home</h1>
-      <p id="lede" class="lede"></p>
+<div class="directory">
+  <nav id="navigation" aria-label="Service groups">
+    <p id="total"></p>
+    <ul id="shortcuts"></ul>
+    <p id="status">Waiting for Uptime Kuma.</p>
+  </nav>
+  <main id="main">
+    <p id="saved" class="sr-only" role="status"></p>
+    <p id="results" role="status"></p>
+    <section id="favorites" hidden>
+      <h2 tabindex="-1">Favorites</h2>
+      <ul class="links"></ul>
+    </section>
+    <div id="groups"></div>
+    <div id="empty" hidden>
+      <p>No matching services.</p>
+      <button id="clear" type="button">Clear search</button>
     </div>
-    <div class="hero-metrics" aria-label="Service counts">
-      <div><strong id="service-count">—</strong><span>services</span></div>
-      <div><strong id="group-count">—</strong><span>groups</span></div>
-    </div>
-    <p id="status" class="status-line banner" role="status">Status: waiting for the first check.</p>
-  </section>
-  <div id="groups"></div>
-  <p id="empty" class="empty" hidden>Nothing matches that filter.</p>
-  <p id="nocards" class="empty" hidden></p>
-  <p id="problems" class="problems mono" hidden></p>
-</main>
-
-<footer class="foot faint mono">
-  Edit the cards under Settings, Apps, Start Page, Configuration.
-</footer>
-
+    <p id="nocards" hidden></p>
+    <p id="problems" hidden></p>
+    <noscript>Turn on JavaScript to see your services.</noscript>
+  </main>
+  <footer>
+    <p id="hint">Star a service to add it to Favorites in this browser.</p>
+    <p id="tagline"></p>
+    <p id="lede"></p>
+    <p>Manage services in Settings, Apps, Start Page, Configuration.</p>
+  </footer>
+</div>
+<template id="star">
+  <button type="button" class="star" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="m12 2.5 3 6.2 6.9 1-5 4.9 1.2 6.9-6.1-3.3-6.1 3.3 1.2-6.9-5-4.9 6.9-1z"/>
+    </svg>
+  </button>
+</template>
 <script src="app.js"></script>
 </body>
 </html>

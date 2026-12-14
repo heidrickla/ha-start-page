@@ -1,16 +1,16 @@
 configuration:
   title:
     name: Title
-    description: Brand text and browser title.
+    description: Toolbar and browser title.
   tagline:
     name: Tagline
-    description: The small line under the title.
+    description: A short line in the footer.
   lede:
     name: Introduction
-    description: The paragraph above the cards. Empty hides it.
+    description: Optional text in the footer. Empty hides it.
   discover_cards:
     name: Discover cards
-    description: A card for Home Assistant and one for each running app with a web interface, kept up to date. A card under Services with the same name replaces the discovered one.
+    description: List Home Assistant and its running web apps. A link under Services with the same name takes precedence.
   uptime_kuma_url:
     name: Uptime Kuma URL
     description: Base URL of Uptime Kuma as this app reaches it. Empty finds the Uptime Kuma app on this Home Assistant.
@@ -28,22 +28,22 @@ configuration:
     description: Seconds between status reads, 10 to 600.
   services:
     name: Services
-    description: Cards of your own, shown before the discovered ones.
+    description: Your links, shown before the discovered ones.
     fields:
       group:
         name: Group
-        description: Section heading. Sections appear in the order their first card does.
+        description: Section heading. Sections appear in the order their first link does.
       name:
         name: Name
-        description: Card title.
+        description: Link text.
       url:
         name: URL
-        description: Absolute http or https address the card opens.
+        description: Absolute http or https address the link opens.
       description:
         name: Description
-        description: Second line on the card.
+        description: Text shown under the link when Details is on.
       monitor:
         name: Uptime Kuma monitor
-        description: The monitor's name in Uptime Kuma, exactly as shown there. Gives the card a status dot.
+        description: The monitor's name in Uptime Kuma, exactly as shown there. Shows a status dot and a written result.
 network:
   8090/tcp: The page over plain HTTP, for the LAN or as a tunnel origin.

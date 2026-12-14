@@ -28,6 +28,7 @@ from __future__ import annotations
 import argparse
 import base64
 import contextlib
+import hashlib
 import http.client
 import json
 import logging
@@ -79,6 +80,11 @@ def load_options(path: str) -> dict:
     return doc if isinstance(doc, dict) else {}
 
 
+def service_id(source: str, identity: str) -> str:
+    """Stable browser bookmark, without storing private addresses in site data."""
+    return hashlib.sha256(f"{source}:{identity}".encode()).hexdigest()
+
+
 def build_services(options: dict) -> dict:
     """The page model: groups in first-seen order, cards validated.
 
@@ -108,6 +114,7 @@ def build_services(options: dict) -> dict:
             continue
         seen_urls.add(url)
         card = {
+            "id": service_id("configured", url),
             "name": name,
             "url": url,
             "description": str(raw.get("description") or "").strip(),
@@ -142,6 +149,7 @@ def with_discovered(model: dict, found: dict | None) -> dict:
         names.add(card["name"].casefold())
         groups.setdefault(card["group"], []).append(
             {
+                "id": card["id"],
                 "name": card["name"],
                 "url": card["url"],
                 "description": card["description"],
@@ -253,6 +261,7 @@ def discover(sup: Supervisor, cache: dict, cards: bool = True) -> dict:
     if cards:
         found.append(
             {
+                "id": service_id("core", "home_assistant"),
                 "group": DISCOVERED_GROUP,
                 "name": "Home Assistant",
                 "url": "[HA]/",
@@ -276,6 +285,7 @@ def discover(sup: Supervisor, cache: dict, cards: bool = True) -> dict:
         if url:
             found.append(
                 {
+                    "id": service_id("app", slug),
                     "group": DISCOVERED_GROUP,
                     "name": str(info.get("name") or item.get("name") or slug),
                     "url": url,

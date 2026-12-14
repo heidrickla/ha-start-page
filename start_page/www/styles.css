@@ -1,66 +1,176 @@
-/* Start Page layout on airgap-theme (airgap-theme/theme.css): tokens, buttons, inputs, cards,
-   badges, banners and the background come from the theme; this file places them. */
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-4);
-  padding:var(--sp-3) var(--gutter);border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 70%,transparent);
-  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);position:sticky;top:0;z-index:5}
-.brand{display:flex;align-items:center;gap:var(--sp-3);min-width:0}
-.glyph{width:32px;height:32px;border-radius:var(--r-sm);filter:drop-shadow(0 0 8px rgba(var(--cyan-rgb),calc(.6*var(--glow))))}
-.brandname{font:600 var(--fs-lg) var(--mono);letter-spacing:.18em;text-transform:uppercase;white-space:nowrap}
+/* Keep the theme's type, colors and focus cues. A plain directory needs no backdrop motion. */
+:root {
+  --bar: 4.625rem;
+  --rail: 13.5rem;
+  --gap: clamp(1.125rem, 2vw, 2rem);
+  --muted: color-mix(in srgb, var(--dim) 80%, var(--text));
+  --accent-ink: color-mix(in srgb, var(--cyan) 80%, var(--text));
+  --rule: color-mix(in srgb, var(--text) 11%, transparent);
+}
+/* Only directory targets need an offset. The toolbar itself is already visible. */
+main :is(section, h2, a, button) { scroll-margin-top: calc(var(--bar) + 1rem) }
+/* HA's primary color is a surface color. Mix in its body text for small labels. */
+[data-theme="default"] { --accent-ink: color-mix(in srgb, var(--cyan) 48%, var(--text)) }
+body { background: var(--bg2); font-size: .9375rem; overflow-wrap: anywhere }
+body::before, .scan { display: none }
+ul { margin: 0; padding: 0; list-style: none }
+svg {
+  width: 1.125rem; height: 1.125rem; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 1.65;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+}
+.toolbar, .directory {
+  width: min(100%, 106rem);
+  margin: auto;
+  display: grid;
+  padding-inline: clamp(.875rem, 2.5vw, 2.75rem);
+  column-gap: var(--gap);
+}
+header { position: sticky; top: 0; z-index: 2; background: var(--raised); border-bottom: 1px solid var(--line) }
+.toolbar {
+  grid-template-columns: var(--rail) minmax(0, 1fr) auto;
+  align-items: center; padding-block: .875rem;
+}
+header h1 {
+  display: flex; align-items: center; gap: .75rem; min-width: 0; margin: 0;
+  color: var(--text); font: 650 1.1875rem/1.2 var(--sans); letter-spacing: normal;
+  text-shadow: none; text-transform: none;
+}
+#title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.tools, search, .find { display: flex; gap: .625rem; align-items: center }
+.tools { gap: .25rem }
+button {
+  min-height: 2.75rem; border: 0; background: transparent; border-radius: var(--r-sm);
+  font: 500 .875rem var(--sans); text-transform: none; letter-spacing: normal;
+  padding: 0 .625rem; color: var(--text);
+}
+button:hover, button[aria-pressed="true"], #jump, #clear {
+  color: var(--accent-ink); background: var(--hover); box-shadow: none;
+}
+#jump { display: none }
+search { min-width: 0; max-width: 39rem }
+.find { min-width: 0; flex: 1; position: relative; color: var(--muted) }
+.find svg, kbd { position: absolute; pointer-events: none }
+.find svg { left: .875rem }
+kbd {
+  right: .75rem; padding: 0 .375rem; color: inherit; font: .875rem/1.5 var(--mono);
+  border: 1px solid var(--line2); border-radius: var(--r-xs);
+}
+#filter {
+  background: var(--bg); color: var(--text); border: 1px solid var(--line2);
+  border-radius: var(--r-md); padding: .5rem 2.75rem .5rem 2.625rem;
+  min-height: 2.75rem; width: 100%; font: 1rem/1.4 var(--sans);
+}
+#filter:not(:placeholder-shown), #filter:focus { padding-right: .75rem }
+#filter::placeholder { color: var(--muted) }
+#filter:not(:placeholder-shown) + kbd, #filter:focus + kbd { display: none }
+#filter:focus, :focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 1px }
 
-.tools{display:flex;align-items:center;gap:var(--sp-2)}
-#filter{width:240px;min-height:44px;padding:10px var(--sp-3)}
-#themetoggle{min-height:44px}
+.directory {
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  align-items: start; padding-block: 1.5rem;
+}
+nav {
+  position: sticky; top: calc(var(--bar) + 1rem); grid-row: 1 / 3;
+  max-height: calc(100dvh - var(--bar) - 2rem); overflow: auto;
+  border-right: 1px solid var(--line); padding: .25rem 1.125rem .25rem .1875rem;
+}
+#total, #status, footer, #results { color: var(--muted); font-size: .8125rem; line-height: 1.55 }
+#total { margin: .1875rem .75rem .75rem }
+#status { margin: 1rem 0 0; padding: 1rem .75rem 0; border-top: 1px solid var(--line); white-space: pre-line }
+nav a {
+  display: flex; gap: .5rem; align-items: center; justify-content: space-between;
+  min-height: 2.75rem; padding: .625rem .75rem; color: var(--text);
+  font-size: .9rem; font-weight: 500; border-radius: 0 var(--r-sm) var(--r-sm) 0;
+}
+nav a:hover, nav [aria-current] { color: var(--accent-ink); background: var(--hover); text-decoration: none }
+nav [aria-current] { box-shadow: inset 3px 0 var(--cyan); font-weight: 650 }
+.count { color: var(--muted); font: .8125rem var(--mono) }
 
-main,.foot{position:relative;z-index:1}
-main{padding:var(--sp-6) var(--gutter);max-width:1240px;margin:0 auto}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--sp-4) 28px;align-items:center;
-  padding:var(--sp-5);margin-bottom:32px}
-.eyebrow{margin:0 0 6px;font:600 var(--fs-sm) var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
-.hero h1{margin:0;font-size:clamp(22px,2.6vw,30px);letter-spacing:.14em;line-height:1.2}
-.lede{margin:var(--sp-2) 0 0;font-size:13px;color:var(--dim);max-width:72ch}
-.lede:empty{display:none}
-.hero-metrics{display:flex;gap:var(--sp-5);align-items:center}
-.hero-metrics div{display:grid;min-width:70px}
-.hero-metrics strong{font:600 var(--fs-kpi) var(--mono);line-height:1.1;font-variant-numeric:tabular-nums}
-.hero-metrics span{font:var(--fs-sm) var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
-.status-line{grid-column:1/-1;margin:0}
-.group{margin-bottom:32px}
-.group h2{display:flex;align-items:center;gap:10px;margin:0 0 14px;font:600 var(--fs-sm) var(--mono);
-  letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
-.group h2::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--cyan);
-  box-shadow:0 0 8px rgba(var(--cyan-rgb),var(--glow))}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--sp-3)}
+main, footer { grid-column: 2; min-width: 0 }
+section { margin-bottom: 1.5rem }
+main h2 {
+  display: flex; align-items: center; gap: .875rem; font: 650 1.125rem/1.45 var(--sans);
+  margin-bottom: .375rem;
+}
+main h2::after { content: ""; flex: 1; height: 1px; background: var(--line) }
+.links {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.25rem), 1fr));
+  column-gap: var(--gap);
+}
+.links li {
+  display: flex; align-items: start; border-bottom: 1px solid var(--rule); min-width: 0;
+}
+.links li:hover, .links li:focus-within { background: var(--hover) }
+.star {
+  flex: none; color: var(--muted); min-width: 2.75rem; padding: 0; min-height: 2.875rem;
+}
+.star[aria-pressed="true"] { color: var(--accent-ink); background: transparent }
+.star[aria-pressed="true"] svg { fill: currentColor }
+.star:hover { color: var(--accent-ink); background: var(--hover) }
+.service {
+  flex: 1; align-self: stretch; display: grid; align-content: center; align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto auto; gap: 0 .375rem;
+  min-height: 2.875rem; min-width: 0; padding: .625rem .375rem .625rem 0;
+  color: var(--text); font-weight: 500; border-radius: var(--r-xs);
+}
+.service:hover { text-decoration: none }
+.service:is(:hover, :focus-visible) .name {
+  color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px;
+}
+.description { display: none; grid-column: 1 / -1; color: var(--muted); font: .8125rem/1.5 var(--sans); margin-top: .25rem }
+.detailed .description { display: block }
+.status-word { color: var(--muted); font-size: .8125rem; max-width: min(7.75rem, 32vw) }
+.status-word::first-letter { text-transform: uppercase }
+.status-word.up, .dot.up { color: color-mix(in srgb, var(--ok) 65%, var(--text)) }
+.status-word.down, .dot.down { color: color-mix(in srgb, var(--bad) 65%, var(--text)) }
+.status-word.pending, .status-word.maintenance, .dot.pending, .dot.maintenance,
+#problems, #status.warning, .warning { color: color-mix(in srgb, var(--warn) 46%, var(--text)) }
+.status-word.stale, .dot.stale { color: var(--muted) }
+.service .dot { background: currentColor; width: .4375rem; height: .4375rem; box-shadow: none }
+#empty, #nocards { padding: 1.5rem 0 }
+#results:empty, footer p:empty { display: none }
+#problems { white-space: pre-line }
+footer { margin-top: 1.5rem; border-top: 1px solid var(--line); padding-top: 1rem }
+footer p { max-width: 78ch; margin-bottom: .5rem }
+#tagline { font-weight: 600 }
 
-.cards>a.card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto;gap:4px 9px;
-  align-items:center;min-height:92px;padding:var(--sp-4)}
-.cards>a.card:hover{background:var(--hover)}
-.cname{grid-column:1 / -1;font-weight:700;font-size:var(--fs-base)}
-.card[data-monitor] .cname{grid-column:2}
-.status-word{grid-column:3;color:var(--faint);font:600 var(--fs-sm) var(--mono);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
-.status-word.up{color:var(--ok)}
-.status-word.down{color:var(--bad)}
-.status-word.pending,.status-word.maintenance{color:var(--warn)}
-.status-word.stale{color:var(--faint)}
-/* Home Assistant default mode sets this page's own labels and figures in its body font, as the theme does its own. */
-[data-theme="default"] :is(.brandname,.eyebrow,.hero-metrics strong,.hero-metrics span,.status-word){font-family:var(--sans);letter-spacing:normal;text-transform:none}
-/* The description spans both columns unless a dot is present, so names line up either way. */
-.cdesc{grid-column:1 / -1;font-size:var(--fs-md)}
-.card[data-monitor] .cdesc{grid-column:2 / -1}
-
-.dot.up{background:var(--ok);box-shadow:0 0 8px rgba(var(--ok-rgb),var(--glow))}
-.dot.down{background:var(--bad);box-shadow:0 0 8px rgba(var(--bad-rgb),var(--glow))}
-.dot.pending,.dot.maintenance{background:var(--warn);box-shadow:0 0 8px rgba(var(--warn-rgb),var(--glow))}
-.dot.stale{opacity:.45;box-shadow:none}
-
-.empty{padding:var(--sp-5) 0}
-.problems{font-size:var(--fs-sm);color:var(--warn);white-space:pre-line;border-top:1px solid var(--line);padding-top:var(--sp-3)}
-.foot{padding:var(--sp-5);border-top:1px solid var(--line);font-size:var(--fs-sm);text-align:center}
-
-@media (max-width:640px){
-  .topbar{flex-wrap:wrap;padding:var(--sp-3) var(--gutter)}
-  .tools{width:100%}
-  #filter{flex:1 1 auto;width:auto}
-  main{padding:var(--sp-4) var(--gutter)}
-  .hero{grid-template-columns:1fr;padding:var(--sp-4);gap:var(--sp-4)}
-  .cards{grid-template-columns:1fr}
+@media (max-width: 54rem) {
+  :root { --bar: 7rem }
+  .toolbar { grid-template-columns: minmax(0, 1fr) auto; padding-block: .25rem .625rem; gap: .25rem }
+  header h1 { font-size: 1rem; gap: .5rem }
+  header img { width: 1.5rem; height: 1.5rem }
+  .tools { grid-column: 2; grid-row: 1 }
+  .tools button { padding-inline: .375rem; font-size: .8125rem }
+  search { grid-column: 1 / -1; max-width: none }
+  #jump { display: inline-flex }
+  #jump svg { width: .875rem }
+  #jump[aria-expanded="true"] svg { transform: rotate(180deg) }
+  #filter { padding-right: .5rem }
+  kbd { display: none }
+  .directory { display: block; padding-block: 1rem }
+  nav {
+    display: none; position: fixed; z-index: 1; top: var(--bar); left: 0;
+    width: min(100%, 22rem); max-height: calc(100dvh - var(--bar)); padding: .625rem 1rem 1.25rem;
+    background: var(--raised); border: 1px solid var(--line); border-top: 0;
+    border-bottom-right-radius: var(--r-md); box-shadow: 0 12px 18px rgb(0 0 0 / .18);
+  }
+  nav.open { display: block }
+  .links { column-gap: 1rem }
+  section { margin-bottom: 1.125rem }
+}
+@media (max-width: 23rem) {
+  .tools svg, h1 img { display: none }
+  .tools button { padding-inline: .25rem }
+  #jump { padding-inline: .5rem }
+  search { gap: .375rem }
+  .find svg { left: .5rem }
+  #filter { padding-left: 1.875rem }
+}
+@media (forced-colors: active) {
+  nav [aria-current] { border-inline-start: 3px solid Highlight }
+  [aria-pressed="true"] { outline: 1px solid Highlight }
 }

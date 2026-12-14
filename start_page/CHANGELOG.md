@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Replace the title panel and service cards with a compact directory. Jump to groups from the sidebar or the Groups menu on small screens.
+- Star services to keep them in Favorites. Turn on Details to show descriptions. The browser remembers both choices for this site.
+- Search names, groups, descriptions and addresses together. Press Enter to open a single result. Page text and monitor updates no longer affect matches.
+
 ## 0.5.0
 
 - Use the Supervisor Unix socket to discover apps and Uptime Kuma, with TCP access disabled in the add-on manifest.
