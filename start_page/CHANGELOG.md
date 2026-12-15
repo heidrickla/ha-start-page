@@ -1,10 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.6.0
 
 - Replace the title panel and service cards with a compact directory. Jump to groups from the sidebar or the Groups menu on small screens.
 - Star services to keep them in Favorites. Turn on Details to show descriptions. The browser remembers both choices for this site.
 - Search names, groups, descriptions and addresses together. Press Enter to open a single result. Page text and monitor updates no longer affect matches.
+- See the directory, phone layout and Groups menu in the updated README screenshots.
 
 ## 0.5.0
 
