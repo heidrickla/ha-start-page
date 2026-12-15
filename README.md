@@ -1,29 +1,42 @@
 # Start Page for Home Assistant
 
-Start Page puts your Home Assistant apps and other services in a searchable directory with favorites, group shortcuts and optional Uptime Kuma status.
+Start Page puts your Home Assistant apps and personal links in one searchable directory, with favorites, group shortcuts and optional Uptime Kuma status.
 
-## Screenshots
+![Start Page with three favorites, all 24 example services in five groups and Uptime Kuma status](docs/images/start-page.png)
 
-![Start Page with three favorites, five service groups and Uptime Kuma status](docs/images/start-page.png)
+The screenshots use [example services](docs/preview-options.json) and simulated monitor readings.
 
-[Phone layout](docs/images/start-page-mobile.png) with the same [example services](docs/preview-options.json) and simulated monitor readings.
+<details>
+<summary>See Favorites, Details and Groups on a phone</summary>
 
-Star a link to keep it at the top. Choose a group on the left or open Groups on a phone. Details shows descriptions. Press `/` to search, `Enter` to open a single match or `Esc` to clear the search.
+[<img src="docs/images/start-page-mobile.png" alt="Favorites and the Home group with descriptions enabled" width="320">](docs/images/start-page-mobile.png)
+[<img src="docs/images/start-page-groups.png" alt="Groups menu with service counts and the latest status check" width="320">](docs/images/start-page-groups.png)
+
+</details>
 
 ## Install
 
-[![Open your Home Assistant instance and show the add app repository dialog with a specific repository URL pre-filled.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fheidrickla%2Fha-start-page)
+[![Add the Start Page repository to Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fheidrickla%2Fha-start-page) [![Open Start Page in Home Assistant](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=8e10ddb7_start_page&repository_url=https%3A%2F%2Fgithub.com%2Fheidrickla%2Fha-start-page)
 
-[![Open your Home Assistant instance and show the Start Page app.](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=8e10ddb7_start_page&repository_url=https%3A%2F%2Fgithub.com%2Fheidrickla%2Fha-start-page)
-
-Requires Home Assistant with apps on amd64 or aarch64. Automatic app and Uptime Kuma discovery uses the Supervisor's add-on Unix socket. Uptime Kuma is optional.
+You need Home Assistant with apps on amd64 or aarch64. Uptime Kuma is optional.
 
 1. Select the first button to add this repository, then the second to open Start Page.
-2. Select Install, then Start.
-3. Turn on Show in sidebar, then open Start.
-4. For monitored status, make an API key in Uptime Kuma (Settings, API Keys) and paste it into Uptime Kuma API key on the Configuration tab, then restart. The group list shows setup instructions or the last check time.
+2. Choose Install, then Start. Turn on Show in sidebar.
+3. Open Start in the sidebar. You should see Home Assistant and running apps that have a web interface.
 
-Open Start from the sidebar or use `http://<home assistant>:8090/` on your network. Start Page discovers running apps every five minutes. Reload to see changes. Add personal links under Services in Configuration. Favorites and Details are saved separately for each browser and site address.
+If Start Page doesn’t appear, open Settings, Apps, Install app. In the menu, choose Repositories and add `https://github.com/heidrickla/ha-start-page`. Reload the store and search for Start Page.
+
+## Try it
+
+Open Start Page’s Configuration tab and add a link under Services. Set Group to `Resources`, Name to `Home Assistant guides` and URL to `https://www.home-assistant.io/docs/`. Save, restart Start Page and reload the page.
+
+Press `/` and type `resources guides`. Search matches words across the group, name, description and address. You should see one result. Star it, then press `Esc` to clear the search. Your shortcut appears in Favorites and the original link stays under Resources. Press `Enter` to open a single search result.
+
+Select a group on the left or open Groups on a phone. Turn on Details to see descriptions. Use the theme button to switch between dark, light and Home Assistant default. The browser saves favorites, Details and theme separately for the sidebar and the direct address, `http://<home-assistant-host>:8090/`. Sidebar links open in a new tab.
+
+## Service status
+
+In Uptime Kuma, create an API key under Settings, API Keys. Enter it in Start Page’s Configuration tab. For each link you want to track, enter the exact monitor name under Uptime Kuma monitor. Save and restart. The group list shows when Start Page last checked Uptime Kuma. If a link says No monitor, check the spelling and capitalization of the monitor name. A service without a monitor still works as a link.
 
 ## Options
 
@@ -33,21 +46,17 @@ Open Start from the sidebar or use `http://<home assistant>:8090/` on your netwo
 | Tagline | start here | Short line in the footer. |
 | Introduction | a short paragraph | Optional paragraph in the footer. Empty hides it. |
 | Discover cards | on | List Home Assistant and each running app with a web interface. A link under Services with the same name takes precedence. |
-| Uptime Kuma URL | empty | Empty finds the Uptime Kuma app on this Home Assistant. Set it for an Uptime Kuma elsewhere. |
+| Uptime Kuma URL | empty | Leave empty to discover the local app. Enter its URL if Uptime Kuma runs elsewhere. |
 | Uptime Kuma API key | empty | Needed for status dots. |
-| Verify Uptime Kuma's certificate | on | On an `https` URL the key is sent only to a certificate that verifies. |
+| Verify Uptime Kuma's certificate | on | Check the server certificate before sending the API key over HTTPS. |
 | Uptime Kuma CA file | empty | A CA certificate under `/ssl` that signed Uptime Kuma's certificate. |
 | Status interval | 30 | Seconds between status reads, 10 to 600. |
 | Services | none | Your links with a group, name and URL. Description and Uptime Kuma monitor name are optional. |
 
-The image has a Docker health check on `/healthz`, which the Supervisor's watchdog follows.
+Start Page checks for running apps through the Supervisor socket every five minutes. Reload the page to see changes. The container checks its own health at `/healthz`.
 
-The Documentation tab of the app has the details: [start_page/DOCS.md](start_page/DOCS.md).
+See the [app guide](start_page/DOCS.md) for discovery rules, configuration examples and troubleshooting.
 
-## Developing
+## Development and support
 
-Setup, the local preview command and the checks are in [docs/development.md](docs/development.md), which also holds the contribution guide.
-
-## Licence and help
-
-MIT. See `LICENSE`. Report problems and ask questions in the [issue tracker](https://github.com/heidrickla/ha-start-page/issues).
+[Preview, tests and contributing](docs/development.md) · [Report an issue](https://github.com/heidrickla/ha-start-page/issues) · [MIT license](LICENSE)

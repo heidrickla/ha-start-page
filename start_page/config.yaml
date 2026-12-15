@@ -24,8 +24,8 @@ options:
   title: Home
   tagline: start here
   lede: >-
-    Everything in the house, and the outside links that support it.
-    A dot is Uptime Kuma's verdict on the service behind the card.
+    Star a service to keep it in Favorites.
+    Turn on Details to see descriptions.
   discover_cards: true
   uptime_kuma_url: ""
   uptime_kuma_api_key: ""
