@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.0
 
 - The README screenshots are retaken from the current page.
 - The app guide uses an example address for the router link and spells License in American English.
