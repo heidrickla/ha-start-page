@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The README screenshots are retaken from the current page.
+- The app guide uses an example address for the router link and spells License in American English.
+
 ## 0.6.0
 
 - Replace the title panel and service cards with a compact directory. Jump to groups from the sidebar or the Groups menu on small screens.

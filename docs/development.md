@@ -11,7 +11,7 @@ The tests need Python 3.14, the version of the app image.
 
 The page's look is airgap-theme, vendored byte for byte in `start_page/www/airgap-theme`; `theme-sync` (built in the airgap-theme repository) copies a new version in with `theme-sync copy start_page/www/airgap-theme` and `check` fails when the copy differs. `styles.css` holds only this page's layout.
 
-`docs/preview-options.json` is the same shape the Supervisor writes to `/data/options.json`. The local preview opens without a Supervisor socket or token, so it shows only the links under `services`. The screenshots use this list with simulated status for named monitors.
+`docs/preview-options.json` is the same shape the Supervisor writes to `/data/options.json`. The local preview opens without a Supervisor socket or token, so it shows only the links under `services`. The screenshots use this list with `uptime_kuma_url` pointed at a local stand-in that serves Uptime Kuma's `/metrics` text for the named monitors, and `uptime_kuma_api_key` set to any test value.
 
 ## Browser check
 

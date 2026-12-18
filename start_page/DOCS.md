@@ -85,7 +85,7 @@ In the Configuration tab's YAML view, for example:
 services:
   - group: Network
     name: Router
-    url: https://192.168.1.1
+    url: https://router.example
     description: The gateway
     monitor: Router
   - group: Elsewhere
@@ -125,6 +125,6 @@ Check the group list, the bottom of the page and the app log.
 | No services yet, apps could not be read | The Supervisor did not answer | The message names the answer; restart the app. |
 | Link missing | It was dropped as invalid | Read the foot of the page or the app log. |
 
-## Licence
+## License
 
 MIT.
