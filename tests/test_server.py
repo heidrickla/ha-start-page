@@ -68,7 +68,7 @@ class FakeKuma(BaseHTTPRequestHandler):
 @pytest.fixture(scope="module")
 def kuma():
     srv = HTTPServer(("127.0.0.1", 0), FakeKuma)
-    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    threading.Thread(target=srv.serve_forever, args=(0.01,), daemon=True).start()
     yield f"http://127.0.0.1:{srv.server_port}"
     srv.shutdown()
 
@@ -185,7 +185,7 @@ def page(kuma, tmp_path_factory):
     poller.fetch_once()
     app = server.App(WWW, services, poller)
     srv = server.serve(app, 0, host="127.0.0.1")
-    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    threading.Thread(target=srv.serve_forever, args=(0.01,), daemon=True).start()
     yield f"http://127.0.0.1:{srv.server_port}", poller
     srv.shutdown()
 
@@ -413,7 +413,7 @@ def tls_kuma(tmp_path_factory):
     ctx.minimum_version = ssl.TLSVersion.TLSv1_2
     ctx.load_cert_chain(d / "kuma.pem", d / "kuma.key")
     srv.socket = ctx.wrap_socket(srv.socket, server_side=True)
-    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    threading.Thread(target=srv.serve_forever, args=(0.01,), daemon=True).start()
     yield f"https://127.0.0.1:{srv.server_port}", str(d / "ca.pem"), seen
     srv.shutdown()
 
@@ -522,7 +522,7 @@ def supervisor(kuma):
     FakeSupervisor.routes = supervisor_routes(port)
     FakeSupervisor.paths = []
     srv = HTTPServer(("127.0.0.1", 0), FakeSupervisor)
-    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    threading.Thread(target=srv.serve_forever, args=(0.01,), daemon=True).start()
     yield server.Supervisor(SUP_TOKEN, f"http://127.0.0.1:{srv.server_port}")
     srv.shutdown()
 

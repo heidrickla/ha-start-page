@@ -58,7 +58,7 @@ def socket_path(tmp_path, monkeypatch):
 def sock(socket_path):
     Handler.seen.clear()
     with UnixServer(socket_path, Handler) as srv:
-        thread = threading.Thread(target=srv.serve_forever, daemon=True)
+        thread = threading.Thread(target=srv.serve_forever, args=(0.01,), daemon=True)
         thread.start()
         try:
             yield socket_path
