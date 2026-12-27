@@ -21,37 +21,10 @@ jobs:
         with:
           path: ./start_page
 
-  test:
-    name: Lint and test
-    if: github.server_url == 'https://github.com'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # The server runs on the base image's python3: 3.14 on Alpine 3.24.
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.14"
-      - name: Install
-        run: >-
-          python -m pip install --quiet "ruff==0.15.21" "yamllint==1.35.1"
-          "shellcheck-py==0.10.0.1" "pytest==8.3.4"
-      - name: ruff
-        run: |
-          python -m ruff check .
-          python -m ruff format --check .
-      - name: yamllint
-        run: >-
-          yamllint -d "{extends: relaxed, rules: {line-length: {max: 200}, comments: {min-spaces-from-content: 1}}}"
-          repository.yaml start_page/config.yaml start_page/translations/en.yaml
-          .gitea/workflows/ .github/workflows/
-      - name: shellcheck
-        run: shellcheck start_page/run.sh
-      - name: Tests
-        run: python -m pytest --durations=15
-
+  # The image is built in the background, and the amd64 job lints and tests meanwhile: fewer jobs, as
+  # GitHub often starts one of several 10 to 15 s after the rest.
   image:
-    name: Image (${{ matrix.arch }})
+    name: ${{ matrix.name }}
     if: github.server_url == 'https://github.com'
     # Each architecture on a runner of its own kind, so nothing is emulated.
     runs-on: ${{ matrix.runner }}
@@ -61,35 +34,71 @@ jobs:
       matrix:
         include:
           - arch: amd64
+            name: Lint, test and image (amd64)
             platform: linux/amd64
             runner: ubuntu-latest
           - arch: aarch64
+            name: Image (aarch64)
             platform: linux/arm64
             runner: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Version
-        id: version
-        run: |
-          echo "version=$(sed -n 's/^version: "\(.*\)"$/\1/p' start_page/config.yaml)" >> "$GITHUB_OUTPUT"
       # Built as the Supervisor builds it on a device: from the app folder, nothing pushed.
-      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+      - name: Start the build
+        id: start
+        run: |
+          version=$(sed -n 's/^version: "\(.*\)"$/\1/p' start_page/config.yaml)
+          {
+            code=0
+            docker buildx build --load --platform ${{ matrix.platform }} \
+              --build-arg BUILD_ARCH=${{ matrix.arch }} --build-arg "BUILD_VERSION=$version" \
+              -t start-page:${{ matrix.arch }} start_page || code=$?
+            echo "$code" > "$RUNNER_TEMP/build.code.part"
+            mv "$RUNNER_TEMP/build.code.part" "$RUNNER_TEMP/build.code"
+          } > "$RUNNER_TEMP/build.log" 2>&1 &
+      # The server runs on the base image's python3: 3.14 on Alpine 3.24.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: matrix.arch == 'amd64'
         with:
-          context: ./start_page
-          platforms: ${{ matrix.platform }}
-          build-args: |
-            BUILD_ARCH=${{ matrix.arch }}
-            BUILD_VERSION=${{ steps.version.outputs.version }}
-          tags: start-page:${{ matrix.arch }}
-          load: true
-          push: false
+          python-version: "3.14"
+      - name: Install
+        if: matrix.arch == 'amd64'
+        run: >-
+          python -m pip install --quiet "ruff==0.15.21" "yamllint==1.35.1"
+          "shellcheck-py==0.10.0.1" "pytest==8.3.4"
+      - name: ruff
+        if: matrix.arch == 'amd64'
+        run: |
+          python -m ruff check .
+          python -m ruff format --check .
+      - name: yamllint
+        if: matrix.arch == 'amd64'
+        run: >-
+          yamllint -d "{extends: relaxed, rules: {line-length: {max: 200}, comments: {min-spaces-from-content: 1}}}"
+          repository.yaml start_page/config.yaml start_page/translations/en.yaml
+          .gitea/workflows/ .github/workflows/
+      - name: shellcheck
+        if: matrix.arch == 'amd64'
+        run: shellcheck start_page/run.sh
+      - name: Tests
+        if: matrix.arch == 'amd64'
+        run: python -m pytest --durations=15
+      # Also after a failed lint or test, so one failure does not hide another.
+      - name: Build
+        id: image
+        if: ${{ !cancelled() && steps.start.outcome == 'success' }}
+        run: |
+          until [ -f "$RUNNER_TEMP/build.code" ]; do sleep 0.2; done
+          cat "$RUNNER_TEMP/build.log"
+          exit "$(cat "$RUNNER_TEMP/build.code")"
       - name: Start and answer
+        if: ${{ !cancelled() && steps.image.outcome == 'success' }}
         run: |
           mkdir -p data && echo '{"title":"CI","services":[]}' > data/options.json
           docker run -d --name start-page --platform ${{ matrix.platform }} -v "$PWD/data:/data:ro" start-page:${{ matrix.arch }}
-          for _ in $(seq 1 60); do
+          for _ in $(seq 1 480); do
             [ "$(docker inspect -f '{{.State.Health.Status}}' start-page)" = healthy ] && break
-            sleep 2
+            sleep 0.25
           done
           docker logs start-page
           docker exec start-page curl -fsS http://127.0.0.1:8090/services.json
